@@ -1,0 +1,6 @@
+Paquetes a instalar:
+
+nodemon
+express
+sequelize
+mysql2
