@@ -2,7 +2,23 @@ import { Obra } from '../models/Obra.js'
 
 const obtenerObra = async () => {
     const obras = await Obra.findAll()
+
+    if(obras == 0){
+        return null
+    }
+
     return obras
+}
+
+const obtenerObraPorId = async (id) => {
+
+    const obra = await Obra.findByPk(id)
+
+    if(!obra){
+        return null
+    }
+
+    return obra
 }
 
 const crearObra = async (obra) => {
@@ -13,19 +29,26 @@ const actualizarObra = async (id, data) => {
 
     const obra = await Obra.findByPk(id)
 
+    if (!obra){
+        return null
+    }
+
     obra.nombre = data.nombre
     obra.tamanio = data.tamanio
     obra.descripcion = data.descripcion
 
     await obra.save()
+    return obra
 }
 
 const eliminarObra = async (id) => {
-    await Obra.destroy({
+    const obra = await Obra.destroy({
         where: {
             id,
         }
     })
+
+    return obra
 }
 
 /*
@@ -70,6 +93,7 @@ const obtenerReporteObras = async () => {
 
 const obraService = {
     obtenerObra,
+    obtenerObraPorId,
     crearObra,
     actualizarObra,
     eliminarObra

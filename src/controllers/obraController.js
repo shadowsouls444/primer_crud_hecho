@@ -4,8 +4,30 @@ const getObras = async (req, res) => {
 
     try {
 
-        let obras = await obraService.obtenerObra()
+        const obras = await obraService.obtenerObra()
+
+        if(!obras){
+            return res.status(404).json({ message: 'No se encontraron obras' })
+        }
+
         res.json(obras)
+
+    } catch (err) {
+        res.status(500).json({ error: 'Ocurrio un error interno' })
+    }
+}
+
+const getObraById = async (req, res) => {
+
+    try {
+
+        const obra = await obraService.obtenerObraPorId(req.params.id)
+
+        if(!obra){
+            return res.status(404).json({ message: 'No se encontro la obra' })
+        }
+
+        res.json(obra)
 
     } catch (err) {
         res.status(500).json({ error: 'Ocurrio un error interno' })
@@ -31,9 +53,11 @@ const deleteObra = async (req, res) => {
 
     try {
 
-        //req.params.valor es para obtener valor por el header
+        const obra = await obraService.eliminarObra(req.params.id)
 
-        await obraService.eliminarObra(req.params.id)
+        if(!obra){
+            return res.status(404).json({ message: 'Obra no encontrada' })
+        }
 
         res.status(201).json({ message: 'Obra eliminada' })
 
@@ -50,9 +74,13 @@ const updateObra = async (req, res) => {
         const { nombre, tamanio, descripcion } = req.body
         const data = { nombre, tamanio, descripcion }
 
-        await obraService.actualizarObra(id, data)
+        const obra = await obraService.actualizarObra(id, data)
 
-        res.status(200).json({ message: "Obra actualizada" })
+        if(!obra){
+            return res.status(404).json({ message: 'Obra no encontrada' })
+        }
+
+        res.status(204).json({ message: "Obra actualizada" })
 
     } catch (err) {
         res.status(500).json({ error: 'Ocurrio un error interno' })
@@ -61,6 +89,7 @@ const updateObra = async (req, res) => {
 
 const obraController = {
     getObras,
+    getObraById,
     crearObra,
     updateObra,
     deleteObra
